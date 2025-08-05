@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday To Me - Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 90%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header {
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .info-item {
+            background-color: #ff9a9e;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-screen {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 300px;
+            position: relative;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .character {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .message {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-container {
+            margin: 20px 0;
+        }
+
+        .birthday-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 2px solid #ff9a9e;
+            border-radius: 10px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .birthday-input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .timer {
+            font-size: 2rem;
+            color: #ff6b6b;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background-color: #ff5252;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .start-screen, .game-over-screen, .level-complete-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .lives {
+            color: #ff6b6b;
+            font-size: 1.5rem;
+        }
+
+        .heart {
+            color: #ff6b6b;
+            display: inline-block;
+            margin: 0 2px;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ff6b6b;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .third-party {
+            position: absolute;
+            font-size: 3rem;
+            animation: move-third-party 5s linear;
+        }
+
+        @keyframes move-third-party {
+            0% { left: -100px; }
+            100% { left: calc(100% + 100px); }
+        }
+
+        .ex-character {
+            position: absolute;
+            font-size: 3rem;
+            animation: move-ex 4s linear;
+        }
+
+        @keyframes move-ex {
+            0% { right: -100px; }
+            100% { right: calc(100% + 100px); }
+        }
+
+        .audio-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .sound-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #ff6b6b;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #ff6b6b;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .level-indicator {
+            font-size: 1.2rem;
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .game-instructions {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: left;
+            font-size: 1rem;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .game-instructions h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+        }
+
+        .game-instructions ul {
+            padding-left: 20px;
+        }
+
+        .game-instructions li {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="audio-controls">
+            <button class="sound-btn" id="soundToggle">🔊</button>
+        </div>
+
+        <div class="game-header">
+            <h1 class="game-title">Happy Birthday To Me</h1>
+        </div>
+
+        <div class="game-info">
+            <div class="info-item">Level: <span id="currentLevel">1</span></div>
+            <div class="info-item lives">Lives: <span id="livesContainer"></span></div>
+            <div class="info-item">Score: <span id="score">0</span></div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="progressBar"></div>
+        </div>
+
+        <div class="game-screen" id="gameScreen">
+            <!-- Start Screen -->
+            <div class="start-screen" id="startScreen">
+                <div class="character">🎂</div>
+                <h2>Happy Birthday To Me Game</h2>
+                <div class="game-instructions">
+                    <h3>How to Play:</h3>
+                    <ul>
+                        <li>Type "HAPPY BIRTHDAY" in the input field when the timer appears</li>
+                        <li>You have 5 seconds to type it correctly</li>
+                        <li>Each correct input advances you to the next level</li>
+                        <li>If the timer runs out, you lose a life</li>
+                        <li>Avoid the EX characters that appear randomly</li>
+                        <li>Collect THIRD PARTY characters for bonus points</li>
+                        <li>Game ends when you lose all 3 lives or complete level 100</li>
+                    </ul>
+                </div>
+                <button class="btn" id="startBtn">Start Game</button>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div class="game-over-screen hidden" id="gameOverScreen">
+                <div class="character">💔</div>
+                <h2>Game Over</h2>
+                <p class="message">Your ex ruined your birthday party!</p>
+                <p>Final Score: <span id="finalScore">0</span></p>
+                <p>Level Reached: <span id="finalLevel">1</span></p>
+                <button class="btn" id="restartBtn">Play Again</button>
+            </div>
+
+            <!-- Level Complete Screen -->
+            <div class="level-complete-screen hidden" id="levelCompleteScreen">
+                <div class="character">🎉</div>
+                <h2>Level Complete!</h2>
+                <p class="message">You survived another birthday!</p>
+                <p>Current Score: <span id="currentScore">0</span></p>
+                <button class="btn" id="nextLevelBtn">Next Level</button>
+            </div>
+
+            <!-- Game Play Screen -->
+            <div class="game-play hidden" id="gamePlay">
+                <div class="level-indicator">Level <span id="levelNumber">1</span></div>
+                <div class="character" id="playerCharacter">🎂</div>
+                <div class="message" id="gameMessage">Get ready for your birthday party!</div>
+                <div class="timer hidden" id="timer">5</div>
+                <div class="input-container">
+                    <input type="text" class="birthday-input hidden" id="birthdayInput" placeholder="Type HAPPY BIRTHDAY here!">
+                </div>
+                <button class="btn hidden" id="continueBtn">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let currentLevel = 1;
+        let lives = 3;
+        let score = 0;
+        let timeLeft = 5;
+        let gameActive = false;
+        let timerInterval;
+        let soundEnabled = true;
+        let gameSpeed = 5000; // Initial time for typing
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const levelCompleteScreen = document.getElementById('levelCompleteScreen');
+        const gamePlay = document.getElementById('gamePlay');
+        const currentLevelSpan = document.getElementById('currentLevel');
+        const livesContainer = document.getElementById('livesContainer');
+        const scoreSpan = document.getElementById('score');
+        const progressBar = document.getElementById('progressBar');
+        const finalScore = document.getElementById('finalScore');
+        const finalLevel = document.getElementById('finalLevel');
+        const currentScore = document.getElementById('currentScore');
+        const levelNumber = document.getElementById('levelNumber');
+        const playerCharacter = document.getElementById('playerCharacter');
+        const gameMessage = document.getElementById('gameMessage');
+        const timer = document.getElementById('timer');
+        const birthdayInput = document.getElementById('birthdayInput');
+        const continueBtn = document.getElementById('continueBtn');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        const gameScreen = document.getElementById('gameScreen');
+
+        // Sound effects
+        const sounds = {
+            background: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            correct: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            wrong: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            levelUp: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            gameOver: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE')
+        };
+
+        // Initialize game
+        function initGame() {
+            updateLives();
+            updateScore();
+            updateLevel();
+            
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', restartGame);
+            nextLevelBtn.addEventListener('click', nextLevel);
+            birthdayInput.addEventListener('input', checkInput);
+            soundToggle.addEventListener('click', toggleSound);
+        }
+
+        // Start game
+        function startGame() {
+            startScreen.classList.add('hidden');
+            gamePlay.classList.remove('hidden');
+            gameActive = true;
+            currentLevel = 1;
+            lives = 3;
+            score = 0;
+            updateLives();
+            updateScore();
+            updateLevel();
+            playLevel();
+            if (soundEnabled) {
+                sounds.background.play();
+            }
+        }
+
+        // Restart game
+        function restartGame() {
+            gameOverScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            gameActive = false;
+            clearInterval(timerInterval);
+        }
+
+        // Play level
+        function playLevel() {
+            gamePlay.classList.remove('hidden');
+            levelCompleteScreen.classList.add('hidden');
+            
+            // Update level number
+            levelNumber.textContent = currentLevel;
+            
+            // Update progress bar
+            const progress = (currentLevel - 1) / 100 * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Set character based on level
+            if (currentLevel % 10 === 0) {
+                playerCharacter.textContent = '🎉';
+            } else if (currentLevel % 5 === 0) {
+                playerCharacter.textContent = '🎁';
+            } else {
+                playerCharacter.textContent = '🎂';
+            }
+            
+            // Set message based on level
+            if (currentLevel === 1) {
+                gameMessage.textContent = "Your birthday party is starting! Get ready!";
+            } else if (currentLevel === 50) {
+                gameMessage.textContent = "Halfway through! Your ex is getting closer!";
+            } else if (currentLevel === 100) {
+                gameMessage.textContent = "Final level! Don't let your ex ruin this!";
+            } else {
+                gameMessage.textContent = `Level ${currentLevel}: Another birthday, another chance!`;
+            }
+            
+            // Show continue button
+            continueBtn.classList.remove('hidden');
+            birthdayInput.classList.add('hidden');
+            timer.classList.add('hidden');
+            
+            // Add event listener to continue button
+            continueBtn.onclick = function() {
+                startTimer();
+                continueBtn.classList.add('hidden');
+            };
+            
+            // Add random characters based on level
+            addRandomCharacters();
+        }
+
+        // Start timer
+        function startTimer() {
+            timeLeft = 5;
+            timer.textContent = timeLeft;
+            timer.classList.remove('hidden');
+            birthdayInput.classList.remove('hidden');
+            birthdayInput.value = '';
+            birthdayInput.focus();
+            
+            // Adjust game speed based on level
+            const adjustedTime = Math.max(3, 5 - Math.floor(currentLevel / 20));
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timer.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    wrongAnswer();
+                }
+            }, 1000);
+        }
+
+        // Check input
+        function checkInput() {
+            const inputValue = birthdayInput.value.toUpperCase();
+            if (inputValue === 'HAPPY BIRTHDAY') {
+                clearInterval(timerInterval);
+                correctAnswer();
+            }
+        }
+
+        // Correct answer
+        function correctAnswer() {
+            if (soundEnabled) {
+                sounds.correct.play();
+            }
+            
+            score += 10 * currentLevel;
+            updateScore();
+            
+            gameMessage.textContent = "Happy Birthday! You did it!";
+            birthdayInput.classList.add('hidden');
+            timer.classList.add('hidden');
+            
+            // Create confetti
+            createConfetti();
+            
+            // Show level complete screen after a delay
+            setTimeout(() => {
+                if (currentLevel >= 100) {
+                    gameWin();
+                } else {
+                    levelCompleteScreen.classList.remove('hidden');
+                    gamePlay.classList.add('hidden');
+                    currentScore.textContent = score;
+                }
+            }, 1500);
+        }
+
+        // Wrong answer
+        function wrongAnswer() {
+            if (soundEnabled) {
+                sounds.wrong.play();
+            }
+            
+            lives--;
+            updateLives();
+            
+            gameMessage.textContent = "Too slow! Your ex is coming!";
+            birthdayInput.classList.add('hidden');
+            timer.classList.add('hidden');
+            
+            // Show ex character
+            showExCharacter();
+            
+            if (lives <= 0) {
+                setTimeout(() => {
+                    endGame();
+                }, 1500);
+            } else {
+                // Show continue button to try again
+                setTimeout(() => {
+                    continueBtn.textContent = "Try Again";
+                    continueBtn.classList.remove('hidden');
+                    continueBtn.onclick = function() {
+                        startTimer();
+                        continueBtn.classList.add('hidden');
+                    };
+                }, 1500);
+            }
+        }
+
+        // Next level
+        function nextLevel() {
+            currentLevel++;
+            updateLevel();
+            playLevel();
+            
+            if (soundEnabled) {
+                sounds.levelUp.play();
+            }
+        }
+
+        // End game
+        function endGame() {
+            gameActive = false;
+            gamePlay.classList.add('hidden');
+            gameOverScreen.classList.remove('hidden');
+            finalScore.textContent = score;
+            finalLevel.textContent = currentLevel;
+            
+            if (soundEnabled) {
+                sounds.gameOver.play();
+                sounds.background.pause();
+            }
+        }
+
+        // Game win
+        function gameWin() {
+            gameActive = false;
+            gamePlay.classList.add('hidden');
+            levelCompleteScreen.classList.remove('hidden');
+            document.querySelector('#levelCompleteScreen h2').textContent = "You Win!";
+            document.querySelector('#levelCompleteScreen .message').textContent = "You survived all 100 birthdays! Your ex gave up!";
+            currentScore.textContent = score;
+            nextLevelBtn.textContent = "Play Again";
+            nextLevelBtn.onclick = restartGame;
+            
+            if (soundEnabled) {
+                sounds.levelUp.play();
+            }
+        }
+
+        // Update lives display
+        function updateLives() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < lives; i++) {
+                livesContainer.innerHTML += '<span class="heart">❤️</span>';
+            }
+        }
+
+        // Update score display
+        function updateScore() {
+            scoreSpan.textContent = score;
+        }
+
+        // Update level display
+        function updateLevel() {
+            currentLevelSpan.textContent = currentLevel;
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            
+            if (soundEnabled && gameActive) {
+                sounds.background.play();
+            } else {
+                sounds.background.pause();
+            }
+        }
+
+        // Create confetti
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    confetti.style.width = `${Math.random() * 10 + 5}px`;
+                    confetti.style.height = `${Math.random() * 10 + 5}px`;
+                    gameScreen.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 30);
+            }
+        }
+
+        // Add random characters
+        function addRandomCharacters() {
+            // Add third party characters
+            const thirdPartyCount = Math.min(5, Math.floor(currentLevel / 10) + 1);
+            for (let i = 0; i < thirdPartyCount; i++) {
+                setTimeout(() => {
+                    if (gameActive) {
+                        const thirdParty = document.createElement('div');
+                        thirdParty.classList.add('third-party');
+                        thirdParty.textContent = '👤';
+                        thirdParty.style.top = `${Math.random() * 70 + 15}%`;
+                        gameScreen.appendChild(thirdParty);
+                        
+                        // Remove after animation
+                        setTimeout(() => {
+                            thirdParty.remove();
+                        }, 5000);
+                        
+                        // Add click event for bonus points
+                        thirdParty.addEventListener('click', () => {
+                            score += 5;
+                            updateScore();
+                            thirdParty.remove();
+                            
+                            if (soundEnabled) {
+                                sounds.correct.play();
+                            }
+                        });
+                    }
+                }, Math.random() * 3000 + 1000);
+            }
+            
+            // Add ex characters
+            const exCount = Math.min(3, Math.floor(currentLevel / 20) + 1);
+            for (let i = 0; i < exCount; i++) {
+                setTimeout(() => {
+                    if (gameActive) {
+                        const exCharacter = document.createElement('div');
+                        exCharacter.classList.add('ex-character');
+                        exCharacter.textContent = '💔';
+                        exCharacter.style.top = `${Math.random() * 70 + 15}%`;
+                        gameScreen.appendChild(exCharacter);
+                        
+                        // Remove after animation
+                        setTimeout(() => {
+                            exCharacter.remove();
+                        }, 4000);
+                        
+                        // Add click event to lose life
+                        exCharacter.addEventListener('click', () => {
+                            lives--;
+                            updateLives();
+                            exCharacter.remove();
+                            
+                            if (soundEnabled) {
+                                sounds.wrong.play();
+                            }
+                            
+                            if (lives <= 0) {
+                                endGame();
+                            }
+                        });
+                    }
+                }, Math.random() * 4000 + 2000);
+            }
+        }
+
+        // Show ex character
+        function showExCharacter() {
+            const exCharacter = document.createElement('div');
+            exCharacter.classList.add('ex-character');
+            exCharacter.textContent = '💔';
+            exCharacter.style.top = '40%';
+            exCharacter.style.animationDuration = '2s';
+            gameScreen.appendChild(exCharacter);
+            
+            setTimeout(() => {
+                exCharacter.remove();
+            }, 2000);
+        }
+
+        // Initialize the game when the page loads
+        window.onload = initGame;
+    </script>
+</body>
+</html>
